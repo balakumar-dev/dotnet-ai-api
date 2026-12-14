@@ -28,7 +28,7 @@ public sealed class RagChatService : IRagChatService
         _logger = logger;
     }
 
-    public async Task<ChatResponse> AskAsync(ChatRequest request, CancellationToken cancellationToken = default)
+    public async Task<RagChatResponse> AskAsync(ChatRequest request, CancellationToken cancellationToken = default)
     {
         ArgumentNullException.ThrowIfNull(request);
 
@@ -53,7 +53,7 @@ public sealed class RagChatService : IRagChatService
         catch (InvalidOperationException ex) when (ex.Message.Contains("Knowledge base is empty", StringComparison.Ordinal))
         {
             _logger.LogWarning("RAG chat skipped generation because the knowledge base is empty.");
-            return new ChatResponse { Response = PromptTemplates.InsufficientContext };
+            return new RagChatResponse { Response = PromptTemplates.InsufficientContext };
         }
 
         IReadOnlyList<KnowledgeSearchMatch> relevant = matches
@@ -66,10 +66,21 @@ public sealed class RagChatService : IRagChatService
                 "RAG found no chunks above the similarity threshold {Threshold}.",
                 _options.MinimumSimilarityScore);
 
-            return new ChatResponse { Response = PromptTemplates.InsufficientContext };
+            return new RagChatResponse { Response = PromptTemplates.InsufficientContext };
         }
 
         ChatPrompt prompt = _promptBuilder.BuildRag(request.Message, relevant);
-        return await _aiService.CompleteAsync(prompt, cancellationToken);
+        ChatResponse result = await _aiService.CompleteAsync(prompt, cancellationToken);
+
+        IReadOnlyList<RagCitationSource> sources = relevant
+            .Select(m => new RagCitationSource
+            {
+                FileName = m.Document,
+                ChunkId = m.ChunkId,
+                Score = m.Score
+            })
+            .ToList();
+
+        return new RagChatResponse { Response = result.Response, Sources = sources };
     }
 }
