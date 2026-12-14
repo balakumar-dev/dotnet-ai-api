@@ -4,13 +4,27 @@ using DotNetAI.Core.Prompts;
 using DotNetAI.Core.Services;
 using DotNetAI.Infrastructure.AI;
 using DotNetAI.Infrastructure.Documents;
+using Microsoft.AspNetCore.RateLimiting;
 using Microsoft.Extensions.Options;
+using System.Threading.RateLimiting;
 
 var builder = WebApplication.CreateBuilder(args);
 
 builder.Services.AddControllers();
 builder.Services.AddEndpointsApiExplorer();
 builder.Services.AddSwaggerGen();
+
+builder.Services.AddRateLimiter(options =>
+{
+    options.AddFixedWindowLimiter("chat", limiterOptions =>
+    {
+        limiterOptions.PermitLimit = 10;
+        limiterOptions.Window = TimeSpan.FromMinutes(1);
+        limiterOptions.QueueProcessingOrder = QueueProcessingOrder.OldestFirst;
+        limiterOptions.QueueLimit = 0;
+    });
+    options.RejectionStatusCode = StatusCodes.Status429TooManyRequests;
+});
 
 builder.Services.AddCors(options =>
 {
@@ -22,6 +36,8 @@ builder.Services.AddCors(options =>
 
 builder.Services.Configure<AiOptions>(
     builder.Configuration.GetSection(AiOptions.SectionName));
+builder.Services.Configure<GuardrailOptions>(
+    builder.Configuration.GetSection(GuardrailOptions.SectionName));
 builder.Services.Configure<OpenAIOptions>(
     builder.Configuration.GetSection(OpenAIOptions.SectionName));
 builder.Services.Configure<GeminiOptions>(
@@ -57,6 +73,7 @@ builder.Services.AddSingleton<IAIService>(sp =>
         : sp.GetRequiredService<OpenAIService>();
 });
 builder.Services.AddSingleton<IRagChatService, RagChatService>();
+builder.Services.AddSingleton<IGuardrailService, KeywordGuardrailService>();
 
 var app = builder.Build();
 
@@ -67,6 +84,7 @@ if (app.Environment.IsDevelopment())
     app.UseCors("DevCors");
 }
 
+app.UseRateLimiter();
 app.MapControllers();
 
 app.Run();
