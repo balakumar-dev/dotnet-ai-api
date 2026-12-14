@@ -74,6 +74,9 @@ builder.Services.AddSingleton<IAIService>(sp =>
 });
 builder.Services.AddSingleton<IRagChatService, RagChatService>();
 builder.Services.AddSingleton<IGuardrailService, KeywordGuardrailService>();
+builder.Services.AddSingleton<IConversationStore, InMemoryConversationStore>();
+builder.Services.AddSingleton<IConversationChatService, ConversationChatService>();
+builder.Services.AddSingleton<IAgentService, GeminiAgentService>();
 
 var app = builder.Build();
 

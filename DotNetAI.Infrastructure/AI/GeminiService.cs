@@ -91,10 +91,19 @@ public sealed class GeminiService : IAIService
         ArgumentNullException.ThrowIfNull(prompt);
 
         string text = await GenerateTextAsync(prompt, jsonMode: false, cancellationToken);
-        return new ChatResponse
-        {
-            Response = text
-        };
+        return new ChatResponse { Response = text };
+    }
+
+    public async Task<ChatResponse> ChatWithHistoryAsync(
+        IReadOnlyList<ConversationTurn> history,
+        string message,
+        CancellationToken cancellationToken = default)
+    {
+        ArgumentNullException.ThrowIfNull(history);
+        ArgumentException.ThrowIfNullOrWhiteSpace(message);
+
+        string text = await GenerateWithHistoryAsync(history, message, cancellationToken);
+        return new ChatResponse { Response = text };
     }
 
     private async Task<string> GenerateTextAsync(ChatPrompt prompt, bool jsonMode, CancellationToken cancellationToken)
@@ -161,6 +170,71 @@ public sealed class GeminiService : IAIService
         catch (Exception ex)
         {
             _logger.LogError(ex, "Gemini request failed.");
+            throw new AiProviderException(
+                "The AI service is currently unavailable. Please try again.",
+                statusCode: 502);
+        }
+    }
+
+    private async Task<string> GenerateWithHistoryAsync(
+        IReadOnlyList<ConversationTurn> history,
+        string message,
+        CancellationToken cancellationToken)
+    {
+        try
+        {
+            var config = new GenerateContentConfig
+            {
+                SystemInstruction = new Content
+                {
+                    Parts = [new Part { Text = PromptTemplates.DotNetAssistantSystem }]
+                },
+                MaxOutputTokens = _aiOptions.MaxOutputTokens,
+                Temperature = _aiOptions.Temperature
+            };
+
+            var contents = history
+                .Select(t => new Content { Role = t.Role, Parts = [new Part { Text = t.Content }] })
+                .ToList();
+
+            contents.Add(new Content { Role = "user", Parts = [new Part { Text = message }] });
+
+            var response = await _client.Value.Models.GenerateContentAsync(
+                model: _options.Model,
+                contents: contents,
+                config: config);
+
+            string? text = response.Candidates?[0].Content?.Parts?[0].Text;
+
+            if (string.IsNullOrWhiteSpace(text))
+            {
+                throw new AiProviderException("Gemini returned an empty response.", statusCode: 502);
+            }
+
+            _logger.LogInformation("Gemini multi-turn request completed. Model={Model}, Turns={Turns}",
+                _options.Model, history.Count + 1);
+
+            return text;
+        }
+        catch (AiProviderException)
+        {
+            throw;
+        }
+        catch (Exception ex) when (IsUnauthorized(ex))
+        {
+            throw new AiProviderException(
+                "Gemini rejected the API key. Check the Gemini:ApiKey value stored in User Secrets.",
+                statusCode: 401);
+        }
+        catch (Exception ex) when (IsQuotaExceeded(ex))
+        {
+            throw new AiProviderException(
+                "Gemini quota or rate limit was exceeded. Wait a minute and retry.",
+                statusCode: 429);
+        }
+        catch (Exception ex)
+        {
+            _logger.LogError(ex, "Gemini multi-turn request failed.");
             throw new AiProviderException(
                 "The AI service is currently unavailable. Please try again.",
                 statusCode: 502);
