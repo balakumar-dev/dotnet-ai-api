@@ -10,4 +10,6 @@ public interface IAIService
     Task<TopicAnalysis> AnalyzeTopicAsync(ChatRequest request, CancellationToken cancellationToken = default);
 
     Task<ChatResponse> CompleteAsync(ChatPrompt prompt, CancellationToken cancellationToken = default);
+
+    Task<ChatResponse> ChatWithHistoryAsync(IReadOnlyList<ConversationTurn> history, string message, CancellationToken cancellationToken = default);
 }

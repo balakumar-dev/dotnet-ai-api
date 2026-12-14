@@ -70,10 +70,17 @@ public sealed class OpenAIService : IAIService
         ArgumentNullException.ThrowIfNull(prompt);
 
         string text = await GenerateTextAsync(prompt, jsonMode: false, cancellationToken);
-        return new ChatResponse
-        {
-            Response = text
-        };
+        return new ChatResponse { Response = text };
+    }
+
+    public Task<ChatResponse> ChatWithHistoryAsync(
+        IReadOnlyList<ConversationTurn> history,
+        string message,
+        CancellationToken cancellationToken = default)
+    {
+        // OpenAI multi-turn history is available when OpenAI credits are restored.
+        // For now, fall back to stateless chat so the interface contract is satisfied.
+        return ChatAsync(new ChatRequest { Message = message }, cancellationToken);
     }
 
     private async Task<string> GenerateTextAsync(ChatPrompt prompt, bool jsonMode, CancellationToken cancellationToken)

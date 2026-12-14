@@ -92,8 +92,11 @@ dotnet user-secrets set "OpenAI:ApiKey" "your-openai-key"
 | Method | Endpoint | Description |
 |---|---|---|
 | POST | `/api/chat` | General AI chat (direct LLM) |
-| POST | `/api/chat/knowledge` | RAG chat (answers from uploaded documents) |
+| POST | `/api/chat/knowledge` | RAG chat (answers from uploaded documents, with citations) |
 | POST | `/api/chat/analyze` | Structured topic analysis (JSON output) |
+| POST | `/api/chat/session` | Stateful multi-turn chat with session memory |
+| DELETE | `/api/chat/session/{sessionId}` | Clear a conversation session |
+| POST | `/api/chat/agent` | AI Agent with tool use (ReAct loop) |
 
 #### POST /api/chat
 
@@ -143,6 +146,45 @@ dotnet user-secrets set "OpenAI:ApiKey" "your-openai-key"
 | GET  | `/api/knowledge/documents` | List all ingested documents |
 | POST | `/api/knowledge/search`    | Semantic search over documents |
 
+#### POST /api/chat/session
+
+```json
+// Turn 1 — start new session
+{ "message": "My name is John.", "sessionId": null }
+
+// Response
+{ "response": "Nice to meet you, John!", "sessionId": "a1b2c3d4..." }
+
+// Turn 2 — continue session
+{ "message": "What is my name?", "sessionId": "a1b2c3d4..." }
+
+// Response (AI remembers)
+{ "response": "Your name is John.", "sessionId": "a1b2c3d4..." }
+```
+
+#### DELETE /api/chat/session/{sessionId}
+
+Returns `204 No Content` on success, `404` if session not found.
+
+#### POST /api/chat/agent
+
+```json
+// Request
+{ "message": "Search for JWT authentication and summarize what you find." }
+
+// Response
+{
+  "response": "Based on the knowledge base, JWT authentication works by...",
+  "toolsUsed": ["search_knowledge_base"]
+}
+```
+
+Agent tools available:
+- `search_knowledge_base` — semantic search over uploaded documents
+- `list_documents` — lists all ingested document file names
+
+---
+
 #### POST /api/knowledge/documents
 
 - Content-Type: `multipart/form-data`
@@ -177,6 +219,23 @@ dotnet user-secrets set "OpenAI:ApiKey" "your-openai-key"
 ---
 
 ## Business Rules
+
+### Chat History (Session)
+
+1. First call with `sessionId: null` creates a new session and returns a generated `sessionId`.
+2. All subsequent calls with the same `sessionId` include full conversation history passed to Gemini.
+3. Sessions are stored in-memory — they are lost on API restart.
+4. `DELETE /api/chat/session/{sessionId}` removes the session explicitly.
+5. Each session stores alternating `user` and `model` turns.
+
+### AI Agent
+
+1. User sends a message to `POST /api/chat/agent`.
+2. Gemini is given two tool declarations: `search_knowledge_base` and `list_documents`.
+3. If Gemini decides to call a tool, the agent executes it and sends the result back to Gemini.
+4. The loop repeats until Gemini returns a final text response (max 5 iterations).
+5. The response includes a `toolsUsed` list showing which tools were called.
+6. If max iterations are reached without a final answer, a `502` error is returned.
 
 ### RAG Pipeline
 
@@ -250,8 +309,11 @@ DotNetAI/
 │   ├── Chunking/
 │   │   └── DocumentChunker.cs
 │   ├── DTOs/
+│   │   ├── AgentRequest.cs
+│   │   ├── AgentResponse.cs
 │   │   ├── ChatRequest.cs
 │   │   ├── ChatResponse.cs
+│   │   ├── ConversationTurn.cs
 │   │   ├── DocumentIngestionResult.cs
 │   │   ├── EmbeddingPurpose.cs
 │   │   ├── GuardrailResult.cs
@@ -261,9 +323,14 @@ DotNetAI/
 │   │   ├── KnowledgeSearchResponse.cs
 │   │   ├── RagChatResponse.cs
 │   │   ├── RagCitationSource.cs
+│   │   ├── SessionedChatRequest.cs
+│   │   ├── SessionedChatResponse.cs
 │   │   └── TopicAnalysis.cs
 │   ├── Interfaces/
+│   │   ├── IAgentService.cs
 │   │   ├── IAIService.cs
+│   │   ├── IConversationChatService.cs
+│   │   ├── IConversationStore.cs
 │   │   ├── IDocumentChunker.cs
 │   │   ├── IDocumentIngestionService.cs
 │   │   ├── IDocumentTextExtractor.cs
@@ -290,10 +357,13 @@ DotNetAI/
 └── DotNetAI.Infrastructure/
     ├── AI/
     │   ├── AiOptions.cs
+    │   ├── ConversationChatService.cs
+    │   ├── GeminiAgentService.cs
     │   ├── GeminiEmbeddingService.cs
     │   ├── GeminiOptions.cs
     │   ├── GeminiService.cs
     │   ├── GuardrailOptions.cs
+    │   ├── InMemoryConversationStore.cs
     │   ├── InMemoryVectorStore.cs
     │   ├── KeywordGuardrailService.cs
     │   ├── KnowledgeBaseSeeder.cs
@@ -323,13 +393,13 @@ DotNetAI/
 | 6 | RAG chat (`/api/chat/knowledge`) with similarity threshold | ✅ Done |
 | 7 | RAG Citations — sources returned with every RAG response | ✅ Done |
 | 8 | Guardrails — input validation, blocked phrases, rate limiting | ✅ Done |
+| 9 | Chat History — stateful multi-turn sessions (in-memory) | ✅ Done |
+| 10 | AI Agents — Gemini native function-calling, ReAct loop | ✅ Done |
 
 ## Pending Phases
 
 | Step | Feature |
 |---|---|
-| 9 | Chat History — stateful multi-turn conversations |
-| 10 | AI Agents — tool use, multi-step reasoning (Semantic Kernel) |
 | 11 | Angular UI — frontend for chat and document management |
 | 12 | Production Hardening — logging, health checks, error handling |
 | 13 | Testing — unit and integration tests |
