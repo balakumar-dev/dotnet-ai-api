@@ -1,0 +1,7 @@
+{
+  "mcpServers": {
+    "dotnetai-knowledge": {
+      "url": "http://localhost:5194/mcp"
+    }
+  }
+}

@@ -78,6 +78,10 @@ builder.Services.AddSingleton<IConversationStore, InMemoryConversationStore>();
 builder.Services.AddSingleton<IConversationChatService, ConversationChatService>();
 builder.Services.AddSingleton<IAgentService, GeminiAgentService>();
 
+builder.Services.AddMcpServer()
+    .WithHttpTransport()
+    .WithTools<DotNetAI.API.Mcp.KnowledgeMcpTools>();
+
 var app = builder.Build();
 
 if (app.Environment.IsDevelopment())
@@ -89,5 +93,6 @@ if (app.Environment.IsDevelopment())
 
 app.UseRateLimiter();
 app.MapControllers();
+app.MapMcp("/mcp");
 
 app.Run();
