@@ -396,6 +396,9 @@ DotNetAI/
 | 9 | Chat History — stateful multi-turn sessions (in-memory) | ✅ Done |
 | 10 | AI Agents — Gemini native function-calling, ReAct loop | ✅ Done |
 
+| 10b | MCP Server — exposes knowledge base as MCP tools for Cursor/Claude Desktop | ✅ Done |
+| 10c | Email Agent — reads job emails, generates AI reply drafts, sends on approval | ✅ Done |
+
 ## Pending Phases
 
 | Step | Feature |
@@ -405,3 +408,113 @@ DotNetAI/
 | 13 | Testing — unit and integration tests |
 | 14 | Docker — containerisation |
 | 15 | Azure Deployment |
+
+---
+
+## Email Agent
+
+### Setup
+
+**Step 1 — Enable App Password on your email account**
+
+For **Gmail:**
+1. Go to [myaccount.google.com/security](https://myaccount.google.com/security)
+2. Enable 2-Step Verification (required)
+3. Go to App Passwords → create one for "Mail"
+4. Copy the 16-character password
+
+For **Yahoo:**
+1. Go to [account.yahoo.com/security](https://login.yahoo.com/account/security)
+2. Generate an App Password for "Mail"
+
+**Step 2 — Store credentials via User Secrets (never commit)**
+```bash
+cd DotNetAI.API
+dotnet user-secrets set "Email:Username" "you@gmail.com"
+dotnet user-secrets set "Email:Password" "your-16-char-app-password"
+```
+
+**Step 3 — Update your profile in appsettings.json**
+```json
+"JobSeeker": {
+  "Name": "Your Full Name",
+  "CurrentRole": "Software Developer",
+  "YearsOfExperience": 3,
+  "Skills": ["C#", ".NET", "ASP.NET Core", "SQL"],
+  "PreferredRoles": ["Backend Developer", "Full Stack Developer"]
+}
+```
+
+**For Yahoo Mail** — change the Email section:
+```json
+"Email": {
+  "Provider": "Yahoo",
+  "ImapHost": "imap.mail.yahoo.com",
+  "ImapPort": 993,
+  "SmtpHost": "smtp.mail.yahoo.com",
+  "SmtpPort": 587
+}
+```
+
+---
+
+### Email Agent API Endpoints
+
+| Method | Endpoint | Description |
+|---|---|---|
+| GET | `/api/email/inbox?count=20` | Fetch recent emails from inbox |
+| POST | `/api/email/analyze/{messageId}` | AI analyzes one email, extracts job details |
+| POST | `/api/email/drafts` | AI generates a draft reply, saves for review |
+| GET | `/api/email/drafts` | List all pending and sent drafts |
+| GET | `/api/email/drafts/{draftId}` | Get a specific draft |
+| PUT | `/api/email/drafts/{draftId}` | Edit draft body before sending |
+| POST | `/api/email/drafts/{draftId}/send` | Send the approved draft |
+
+---
+
+### Workflow
+
+```
+1. GET  /api/email/inbox           → see your job emails
+2. POST /api/email/analyze/{id}    → AI tells you: company, role, skills required
+3. POST /api/email/drafts          → AI writes a professional reply draft
+4. GET  /api/email/drafts/{id}     → review the draft
+5. PUT  /api/email/drafts/{id}     → (optional) edit subject or body
+6. POST /api/email/drafts/{id}/send → YOU approve → email is sent
+```
+
+**Safety:** The AI never sends autonomously. Every email requires explicit `POST .../send` approval.
+
+---
+
+### Example: Create Draft
+
+```json
+POST /api/email/drafts
+{
+  "email": {
+    "messageId": "12345",
+    "from": "hr@company.com",
+    "subject": "Senior .NET Developer Opportunity",
+    "body": "Hi, we have an exciting role for a Senior .NET Developer...",
+    "receivedAt": "2026-12-14T10:00:00Z"
+  }
+}
+```
+
+Response:
+```json
+{
+  "draftId": "a1b2c3d4...",
+  "to": "hr@company.com",
+  "subject": "Re: Senior .NET Developer Opportunity",
+  "body": "Dear Hiring Team,\n\nThank you for reaching out...",
+  "analysis": {
+    "isJobRelated": true,
+    "companyName": "Company Name",
+    "roleName": "Senior .NET Developer",
+    "requiredSkills": ["C#", ".NET", "ASP.NET Core"]
+  },
+  "status": "Pending"
+}
+```

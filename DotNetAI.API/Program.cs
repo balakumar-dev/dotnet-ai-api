@@ -1,4 +1,5 @@
 using DotNetAI.Core.Chunking;
+using DotNetAI.Infrastructure.Email;
 using DotNetAI.Core.Interfaces;
 using DotNetAI.Core.Prompts;
 using DotNetAI.Core.Services;
@@ -77,6 +78,14 @@ builder.Services.AddSingleton<IGuardrailService, KeywordGuardrailService>();
 builder.Services.AddSingleton<IConversationStore, InMemoryConversationStore>();
 builder.Services.AddSingleton<IConversationChatService, ConversationChatService>();
 builder.Services.AddSingleton<IAgentService, GeminiAgentService>();
+
+builder.Services.Configure<EmailOptions>(
+    builder.Configuration.GetSection(EmailOptions.SectionName));
+builder.Services.Configure<JobSeekerOptions>(
+    builder.Configuration.GetSection(JobSeekerOptions.SectionName));
+builder.Services.AddSingleton<IEmailService, MailKitEmailService>();
+builder.Services.AddSingleton<IJobEmailAnalyzer, GeminiJobEmailAnalyzer>();
+builder.Services.AddSingleton<IEmailDraftStore, InMemoryEmailDraftStore>();
 
 builder.Services.AddMcpServer()
     .WithHttpTransport()
