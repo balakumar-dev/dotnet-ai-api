@@ -1,12 +1,20 @@
 import { TestBed } from '@angular/core/testing';
 import { App } from './app';
+import { provideRouter } from '@angular/router';
+import { routes } from './app.routes';
+import { provideAnimationsAsync } from '@angular/platform-browser/animations/async';
+import { provideHttpClient } from '@angular/common/http';
 
 describe('App', () => {
   beforeEach(async () => {
     await TestBed.configureTestingModule({
       imports: [App],
-    })
-      .compileComponents();
+      providers: [
+        provideRouter(routes),
+        provideAnimationsAsync(),
+        provideHttpClient()
+      ]
+    }).compileComponents();
   });
 
   it('should create the app', () => {
@@ -15,10 +23,11 @@ describe('App', () => {
     expect(app).toBeTruthy();
   });
 
-  it('should render title', async () => {
+  it('should have two nav items', () => {
     const fixture = TestBed.createComponent(App);
-    await fixture.whenStable();
+    fixture.detectChanges();
     const compiled = fixture.nativeElement as HTMLElement;
-    expect(compiled.querySelector('h1')?.textContent).toContain('Hello, dotnetai-ui');
+    const navLinks = compiled.querySelectorAll('a[mat-list-item]');
+    expect(navLinks.length).toBe(2);
   });
 });

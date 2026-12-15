@@ -41,6 +41,7 @@ export class GeneralChat implements OnInit, OnDestroy {
 
   private endSession(): void {
     const id = this.sessionId();
+    this.sessionId.set(null);
     if (id) {
       this.chatService.deleteSession(id).subscribe();
     }

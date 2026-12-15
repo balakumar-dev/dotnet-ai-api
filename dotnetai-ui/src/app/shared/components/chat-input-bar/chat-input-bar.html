@@ -4,7 +4,7 @@
       matInput
       [placeholder]="placeholder()"
       [disabled]="disabled()"
-      [(ngModel)]="text"
+      [ngModel]="text()" (ngModelChange)="text.set($event)"
       (keydown)="onKeydown($event)"
       rows="1"
       cdkTextareaAutosize
