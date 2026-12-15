@@ -1,0 +1,19 @@
+<div class="chat-window" #scrollContainer>
+  @if (messages().length === 0 && !loading()) {
+    <div class="empty-state">
+      <mat-icon>forum</mat-icon>
+      <p>Start the conversation by typing a message below.</p>
+    </div>
+  }
+
+  @for (msg of messages(); track msg.timestamp) {
+    <app-message-bubble [message]="msg" />
+  }
+
+  @if (loading()) {
+    <div class="loading-row">
+      <mat-spinner diameter="22" />
+      <span class="thinking">Thinking…</span>
+    </div>
+  }
+</div>
