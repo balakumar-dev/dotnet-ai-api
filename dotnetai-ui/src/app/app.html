@@ -1,0 +1,33 @@
+<mat-sidenav-container class="app-container">
+  <mat-sidenav mode="side" opened class="sidenav">
+
+    <!-- Brand -->
+    <div class="sidenav-brand">
+      <div class="brand-icon">
+        <mat-icon>psychology</mat-icon>
+      </div>
+      <div class="brand-text">
+        <span class="brand-name">DotNet AI</span>
+        <span class="brand-sub">Knowledge Assistant</span>
+      </div>
+    </div>
+
+    <!-- Nav -->
+    <div class="nav-section-label">Navigation</div>
+    <mat-nav-list>
+      @for (item of navItems; track item.route) {
+        <a mat-list-item
+           [routerLink]="item.route"
+           routerLinkActive="active-nav-item">
+          <mat-icon matListItemIcon>{{ item.icon }}</mat-icon>
+          <span matListItemTitle>{{ item.label }}</span>
+        </a>
+      }
+    </mat-nav-list>
+
+  </mat-sidenav>
+
+  <mat-sidenav-content class="main-content">
+    <router-outlet />
+  </mat-sidenav-content>
+</mat-sidenav-container>

@@ -1,0 +1,34 @@
+<div class="page-container">
+  <mat-card class="chat-card">
+
+    <!-- Header -->
+    <div class="card-header">
+      <div class="header-icon">
+        <mat-icon>chat</mat-icon>
+      </div>
+      <div class="header-text">
+        <h2>General Chat</h2>
+        <p>Multi-turn conversation with session memory</p>
+      </div>
+      <div class="header-actions">
+        <button mat-icon-button matTooltip="Clear conversation" (click)="clearChat()">
+          <mat-icon>delete_sweep</mat-icon>
+        </button>
+      </div>
+    </div>
+
+    <!-- Messages -->
+    <mat-card-content class="card-content">
+      <app-chat-window [messages]="messages()" [loading]="loading()" />
+    </mat-card-content>
+
+    <!-- Input -->
+    <mat-card-actions class="card-actions">
+      <app-chat-input-bar
+        [disabled]="loading() || !sessionId()"
+        placeholder="Ask me anything…"
+        (send)="sendMessage($event)" />
+    </mat-card-actions>
+
+  </mat-card>
+</div>

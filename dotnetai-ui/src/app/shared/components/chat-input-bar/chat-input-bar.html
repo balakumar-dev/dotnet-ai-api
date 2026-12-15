@@ -1,0 +1,23 @@
+<div class="input-bar">
+  <mat-form-field appearance="outline" class="input-field">
+    <textarea
+      matInput
+      [placeholder]="placeholder()"
+      [disabled]="disabled()"
+      [(ngModel)]="text"
+      (keydown)="onKeydown($event)"
+      rows="1"
+      cdkTextareaAutosize
+      cdkAutosizeMinRows="1"
+      cdkAutosizeMaxRows="4">
+    </textarea>
+  </mat-form-field>
+  <button
+    mat-fab
+    color="primary"
+    class="send-btn"
+    [disabled]="disabled() || !text().trim()"
+    (click)="submit()">
+    <mat-icon>send</mat-icon>
+  </button>
+</div>
