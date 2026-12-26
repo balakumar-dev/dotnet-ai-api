@@ -3,6 +3,12 @@ export interface ChatRequest {
   sessionId?: string;
 }
 
+export interface TopicAnalysis {
+  summary: string;
+  technologies: string[];
+  difficulty: string;
+}
+
 export interface CitationSource {
   fileName: string;
   chunkId: string;
