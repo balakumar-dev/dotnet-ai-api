@@ -9,7 +9,7 @@ export const routes: Routes = [
         path: '',
         pathMatch: 'full',
         loadComponent: () =>
-          import('./features/dashboard/pages/dashboard-page').then((m) => m.DashboardPage),
+          import('./features/dashboard/pages/dashboard-page/dashboard-page').then((m) => m.DashboardPage),
       },
       {
         path: 'chat',
@@ -19,17 +19,17 @@ export const routes: Routes = [
       {
         path: 'ai-chat',
         loadComponent: () =>
-          import('./features/ai-chat/pages/ai-chat-page').then((m) => m.AiChatPage),
+          import('./features/ai-chat/pages/ai-chat-page/ai-chat-page').then((m) => m.AiChatPage),
       },
       {
         path: 'knowledge',
         loadComponent: () =>
-          import('./features/knowledge-base/pages/knowledge-base-page').then((m) => m.KnowledgeBasePage),
+          import('./features/knowledge-base/pages/knowledge-base-page/knowledge-base-page').then((m) => m.KnowledgeBasePage),
       },
       {
         path: 'search',
         loadComponent: () =>
-          import('./features/semantic-search/pages/semantic-search-page').then((m) => m.SemanticSearchPage),
+          import('./features/semantic-search/pages/semantic-search-page/semantic-search-page').then((m) => m.SemanticSearchPage),
       },
       {
         path: 'agent',
