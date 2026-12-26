@@ -1,0 +1,91 @@
+:host,
+mat-sidenav-container {
+  display: block;
+  height: 100%;
+}
+
+mat-sidenav {
+  width: 260px;
+
+  --mat-sidenav-container-background-color: var(--mat-sys-surface);
+  --mat-sidenav-container-text-color: var(--mat-sys-on-surface);
+}
+
+mat-nav-list {
+  padding: 8px !important;
+}
+
+a[mat-list-item] {
+  border-radius: 8px !important;
+  margin-bottom: 2px;
+  transition: background 0.15s !important;
+}
+
+a[mat-list-item]:hover {
+  background: var(--mat-sys-surface-container-lowest);
+}
+
+a[routerLink-active] {
+  background: var(--mat-sys-primary-container);
+}
+
+a[routerLink-active] mat-icon {
+  color: var(--mat-sys-on-primary-container);
+}
+
+// Brand section
+.brand {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  padding: 16px;
+  border-bottom: 1px solid var(--mat-sys-outline);
+}
+
+.brand-icon {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 32px;
+  height: 32px;
+  border-radius: 8px;
+  background: var(--mat-sys-primary-container);
+}
+
+.brand-icon mat-icon {
+  color: var(--mat-sys-on-primary-container);
+  font-size: 20px;
+}
+
+.brand-text {
+  display: flex;
+  flex-direction: column;
+  line-height: 1.2;
+}
+
+.brand-name {
+  font-size: 16px;
+  font-weight: 600;
+  color: var(--mat-sys-on-surface);
+}
+
+.brand-sub {
+  font-size: 12px;
+  color: var(--mat-sys-on-surface-variant);
+}
+
+mat-toolbar {
+  --mat-toolbar-container-background-color: var(--mat-sys-surface);
+  --mat-toolbar-container-text-color: var(--mat-sys-on-surface);
+  --mat-toolbar-container-icon-color: var(--mat-sys-on-surface-variant);
+
+  border-bottom: 1px solid var(--mat-sys-outline);
+  height: 56px;
+}
+
+main {
+  box-sizing: border-box;
+  height: calc(100% - 112px);
+  overflow: auto;
+  padding: 24px;
+}
