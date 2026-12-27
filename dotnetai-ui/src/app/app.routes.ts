@@ -36,6 +36,11 @@ export const routes: Routes = [
         loadComponent: () =>
           import('./features/agent-chat/agent-chat').then((m) => m.AgentChat),
       },
+      {
+        path: 'recruitment',
+        loadComponent: () =>
+          import('./features/recruitment/pages/recruitment-page/recruitment-page').then((m) => m.RecruitmentPage),
+      },
     ],
   },
   { path: '**', redirectTo: '' },

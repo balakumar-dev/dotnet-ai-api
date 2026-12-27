@@ -1,0 +1,240 @@
+<div class="recruitment-container">
+
+  <!-- Navigation Tabs -->
+  <mat-tab-group animationDuration="200px">
+
+    <!-- Job Posting Tab -->
+    <mat-tab label="Job Posting">
+      <div class="tab-content">
+        <h3>Job Posting Optimization</h3>
+
+        <mat-card>
+          <mat-card-content>
+            <mat-form-field appearance="outline">
+              <mat-label>Job Description</mat-label>
+              <textarea matInput [(ngModel)]="jobPosting.description" rows="3"></textarea>
+            </mat-form-field>
+
+            <mat-form-field appearance="outline">
+              <mat-label>Required Skills (comma-separated)</mat-label>
+              <input matInput [(ngModel)]="jobPosting.requiredSkills">
+            </mat-form-field>
+
+            <mat-form-field appearance="outline">
+              <mat-label>Preferred Skills (comma-separated)</mat-label>
+              <input matInput [(ngModel)]="jobPosting.preferredSkills">
+            </mat-form-field>
+
+            <mat-form-field appearance="outline">
+              <mat-label>Years of Experience</mat-label>
+              <input matInput type="number" [(ngModel)]="jobPosting.yearsOfExperience">
+            </mat-form-field>
+
+            <mat-form-field appearance="outline">
+              <mat-label>Level</mat-label>
+              <mat-select [(ngModel)]="jobPosting.level">
+                <mat-option value="Junior">Junior</mat-option>
+                <mat-option value="Mid">Mid</mat-option>
+                <mat-option value="Senior">Senior</mat-option>
+                <mat-option value="Lead">Lead</mat-option>
+                <mat-option value="Principal">Principal</mat-option>
+              </mat-select>
+            </mat-form-field>
+
+            <mat-form-field appearance="outline">
+              <mat-label>Location</mat-label>
+              <input matInput [(ngModel)]="jobPosting.location">
+            </mat-form-field>
+
+            <mat-checkbox [(ngModel)]="jobPosting.isRemote">Remote</mat-checkbox>
+          </mat-card-content>
+        </mat-card>
+
+        <button mat-raised-button color="primary" (click)="optimizeJobPosting()" [disabled]="jobPostingLoading">
+          {{ jobPostingLoading ? 'Generating...' : 'Optimize Job Posting' }}
+        </button>
+
+        <div *ngIf="jobPostingError" class="error">{{ jobPostingError }}</div>
+
+        <div *ngIf="!jobPostingLoading && jobPosting" class="result">
+          <h4>Optimized Job Posting</h4>
+          <pre>{{ jobPosting | json }}</pre>
+        </div>
+      </div>
+    </mat-tab>
+
+    <!-- Resume Analysis Tab -->
+    <mat-tab label="Resume Analysis">
+      <div class="tab-content">
+        <h3>Resume Analysis</h3>
+
+        <mat-card>
+          <mat-card-content>
+            <mat-form-field appearance="outline">
+              <mat-label>Paste Resume Text</mat-label>
+              <textarea matInput [(ngModel)]="resumeAnalysis.resumeText" rows="5"></textarea>
+            </mat-form-field>
+
+            <mat-form-field appearance="outline">
+              <mat-label>Target Job Description (optional)</mat-label>
+              <textarea matInput [(ngModel)]="resumeAnalysis.jobDescription" rows="3"></textarea>
+            </mat-form-field>
+          </mat-card-content>
+        </mat-card>
+
+        <button mat-raised-button color="primary" (click)="analyzeResume()" [disabled]="resumeAnalysisLoading">
+          {{ resumeAnalysisLoading ? 'Analyzing...' : 'Analyze Resume' }}
+        </button>
+
+        <div *ngIf="resumeAnalysisError" class="error">{{ resumeAnalysisError }}</div>
+
+        <div *ngIf="!resumeAnalysisLoading && resumeAnalysis" class="result">
+          <h4>Resume Analysis</h4>
+          <pre>{{ resumeAnalysis | json }}</pre>
+        </div>
+      </div>
+    </mat-tab>
+
+    <!-- Candidate Matching Tab -->
+    <mat-tab label="Candidate Matching">
+      <div class="tab-content">
+        <h3>Candidate Matching</h3>
+
+        <mat-card>
+          <mat-card-content>
+            <p>Job Description: <strong>{{ candidateMatching.jobDescription || 'Senior .NET developer role with React experience' }}</strong></p>
+
+            <div class="resume-list">
+              <h4>Candidate Resumes (<span>{{ candidateResumes.length }}</span>)</h4>
+              <button mat-button color="primary" (click)="addResume()">Add Resume</button>
+              <button mat-button color="warn" (click)="removeResume(candidateResumes.length - 1)" *ngIf="candidateResumes.length > 0">Remove Last</button>
+            </div>
+
+            <div *ngFor="let resume of candidateResumes; let i = index">
+              <span>{{ resume }} <button mat-icon-button (click)="removeResume(i)" aria-label="Remove resume"><mat-icon>remove</mat-icon></button></span>
+            </div>
+
+            <mat-form-field appearance="outline">
+              <mat-label>Top K Candidates</mat-label>
+              <mat-select [(ngModel)]="topK">
+                <mat-option [value]="3">3</mat-option>
+                <mat-option [value]="5">5</mat-option>
+                <mat-option [value]="10">10</mat-option>
+              </mat-select>
+            </mat-form-field>
+          </mat-card-content>
+        </mat-card>
+
+        <button mat-raised-button color="primary" (click)="matchCandidates()" [disabled]="candidateMatchingLoading">
+          {{ candidateMatchingLoading ? 'Matching...' : 'Match Candidates' }}
+        </button>
+
+        <div *ngIf="candidateMatchingError" class="error">{{ candidateMatchingError }}</div>
+
+        <div *ngIf="!candidateMatchingLoading && candidateMatching" class="result">
+          <h4>Candidate Matching Results</h4>
+          <pre>{{ candidateMatching | json }}</pre>
+        </div>
+      </div>
+    </mat-tab>
+
+    <!-- Interview Prep Tab -->
+    <mat-tab label="Interview Prep">
+      <div class="tab-content">
+        <h3>Interview Question Generation</h3>
+
+        <mat-card>
+          <mat-card-content>
+            <mat-form-field appearance="outline">
+              <mat-label>Job Title</mat-label>
+              <input matInput [(ngModel)]="interviewPrep.job.title">
+            </mat-form-field>
+
+            <mat-form-field appearance="outline">
+              <mat-label>Job Description</mat-label>
+              <textarea matInput [(ngModel)]="interviewPrep.job.description" rows="3"></textarea>
+            </mat-form-field>
+
+            <mat-form-field appearance="outline">
+              <mat-label>Required Skills (comma-separated)</mat-label>
+              <input matInput [(ngModel)]="interviewPrep.job.requiredSkills">
+            </mat-form-field>
+
+            <mat-form-field appearance="outline">
+              <mat-label>Question Count</mat-label>
+              <input matInput type="number" [(ngModel)]="interviewPrep.questionCount" min="1" max="20">
+            </mat-form-field>
+          </mat-card-content>
+        </mat-card>
+
+        <button mat-raised-button color="primary" (click)="generateInterviewQuestions()" [disabled]="interviewPrepLoading">
+          {{ interviewPrepLoading ? 'Generating...' : 'Generate Questions' }}
+        </button>
+
+        <div *ngIf="interviewPrepError" class="error">{{ interviewPrepError }}</div>
+
+        <div *ngIf="!interviewPrepLoading && interviewPrep" class="result">
+          <h4>Interview Questions</h4>
+          <pre>{{ interviewPrep | json }}</pre>
+        </div>
+      </div>
+    </mat-tab>
+
+    <!-- Offer Letter Tab -->
+    <mat-tab label="Offer Letter">
+      <div class="tab-content">
+        <h3>Offer Letter Generation</h3>
+
+        <mat-card>
+          <mat-card-content>
+            <mat-form-field appearance="outline">
+              <mat-label>Candidate Name</mat-label>
+              <input matInput [(ngModel)]="offerLetter.candidateName">
+            </mat-form-field>
+
+            <mat-form-field appearance="outline">
+              <mat-label>Job Title</mat-label>
+              <input matInput [(ngModel)]="offerLetter.job.title">
+            </mat-form-field>
+
+            <mat-form-field appearance="outline">
+              <mat-label>Required Skills (comma-separated)</mat-label>
+              <input matInput [(ngModel)]="offerLetter.job.requiredSkills">
+            </mat-form-field>
+
+            <mat-form-field appearance="outline">
+              <mat-label>Salary</mat-label>
+              <input matInput [(ngModel)]="offerLetter.salary">
+            </mat-form-field>
+
+            <mat-form-field appearance="outline">
+              <mat-label>Equity</mat-label>
+              <input matInput [(ngModel)]="offerLetter.equity">
+            </mat-form-field>
+
+            <mat-form-field appearance="outline">
+              <mat-label>Benefits</mat-label>
+              <input matInput [(ngModel)]="offerLetter.benefits">
+            </mat-form-field>
+
+            <mat-form-field appearance="outline">
+              <mat-label>Start Date</mat-label>
+              <input matInput [(ngModel)]="offerLetter.startDate">
+            </mat-form-field>
+          </mat-card-content>
+        </mat-card>
+
+        <button mat-raised-button color="primary" (click)="generateOfferLetter()" [disabled]="offerLetterLoading">
+          {{ offerLetterLoading ? 'Generating...' : 'Generate Offer Letter' }}
+        </button>
+
+        <div *ngIf="offerLetterError" class="error">{{ offerLetterError }}</div>
+
+        <div *ngIf="!offerLetterLoading && offerLetter" class="result">
+          <h4>Offer Letter</h4>
+          <pre>{{ offerLetter | json }}</pre>
+        </div>
+      </div>
+    </mat-tab>
+  </mat-tab-group>
+</div>
