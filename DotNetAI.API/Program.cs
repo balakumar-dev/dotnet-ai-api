@@ -5,6 +5,7 @@ using DotNetAI.Core.Prompts;
 using DotNetAI.Core.Services;
 using DotNetAI.Infrastructure.AI;
 using DotNetAI.Infrastructure.Documents;
+using DotNetAI.Infrastructure.Recruitment;
 using Microsoft.AspNetCore.RateLimiting;
 using Microsoft.Extensions.Options;
 using System.Threading.RateLimiting;
@@ -86,6 +87,7 @@ builder.Services.Configure<JobSeekerOptions>(
 builder.Services.AddSingleton<IEmailService, MailKitEmailService>();
 builder.Services.AddSingleton<IJobEmailAnalyzer, GeminiJobEmailAnalyzer>();
 builder.Services.AddSingleton<IEmailDraftStore, InMemoryEmailDraftStore>();
+builder.Services.AddSingleton<IRecruitmentService, RecruitmentService>();
 
 builder.Services.AddMcpServer()
     .WithHttpTransport()
