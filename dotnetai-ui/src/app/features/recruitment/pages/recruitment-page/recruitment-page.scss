@@ -1,0 +1,51 @@
+.recruitment-container {
+  padding: 24px;
+
+  .tab-content {
+    padding: 16px;
+
+    h3 {
+      margin-bottom: 16px;
+    }
+
+    .error {
+      color: var(--mat-error-derivative);
+      background-color: var(--mat-error-container);
+      padding: 12px;
+      border-radius: 4px;
+      margin-top: 16px;
+    }
+
+    .result {
+      background-color: var(--mat-surface-variant);
+      padding: 16px;
+      border-radius: 4px;
+      margin-top: 16px;
+
+      pre {
+        white-space: pre-wrap;
+        word-break: break-word;
+        font-family: monospace;
+      }
+    }
+
+    .resume-list {
+      margin: 16px 0;
+
+      button {
+        margin-right: 8px;
+      }
+
+      span {
+        background-color: var(--mat-surface-variant);
+        padding: 4px 8px;
+        border-radius: 4px;
+        margin-right: 8px;
+      }
+
+      button.mat-icon-button {
+        vertical-align: middle;
+      }
+    }
+  }
+}
